@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="iPad4 Web">
+  <meta name="format-detection" content="telephone=no">
+  <title>iPad 4 Cloud Chrome Hybrid</title>
+  <link rel="stylesheet" href="css/ipad4.css">
+</head>
+<body>
+
+  <!-- Màn hình 1: Đăng nhập & Đánh thức Máy Chủ Cloud 8GB -->
+  <div id="wakeup-screen" class="wakeup-overlay">
+    <div class="wakeup-card">
+      <div class="brand-badge">iPad 4 Cloud Chrome Hybrid</div>
+      <h1 class="wakeup-title">Trình duyệt Hiện đại cho iOS 8.4.1</h1>
+      <p class="wakeup-desc">Mở Gemini, YouTube, Facebook, TikTok &amp; mọi trang web đời mới mượt mà độc lập khi tắt máy tính.</p>
+
+      <div class="form-group">
+        <label for="login-password">Mật khẩu bảo vệ cá nhân:</label>
+        <input id="login-password" type="password" class="text-input" placeholder="Nhập mật khẩu bạn đã đặt..." autocomplete="off">
+      </div>
+
+      <div class="remember-row">
+        <label class="checkbox-label">
+          <input id="remember-password" type="checkbox" checked="checked">
+          <span>Ghi nhớ mật khẩu trên chiếc iPad này</span>
+        </label>
+      </div>
+
+      <button id="btn-wake-connect" type="button" class="primary-btn">Bật &amp; Kết nối Trình duyệt</button>
+
+      <div id="wakeup-status" class="status-box">Sẵn sàng kết nối.</div>
+
+      <div id="fallback-direct-wrap" class="fallback-wrap is-hidden">
+        <a id="btn-direct-fallback" href="#" class="secondary-btn">Mở cổng dự phòng trực tiếp (app.github.dev)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình 2: Không gian Trình duyệt Toàn màn hình -->
+  <div id="browser-workspace" class="workspace is-hidden">
+    <div id="toolbar" class="toolbar">
+      <button id="btn-back" type="button" class="nav-btn" title="Quay lại">&#9664;</button>
+      <button id="btn-forward" type="button" class="nav-btn" title="Tiến tới">&#9654;</button>
+      <button id="btn-reload" type="button" class="nav-btn" title="Tải lại">&#8635;</button>
+      <button id="btn-home" type="button" class="nav-btn" title="Trang nhanh">&#8962;</button>
+
+      <form id="url-form" class="url-form">
+        <input id="url-input" type="text" class="url-input" placeholder="Nhập địa chỉ web hoặc từ khóa Google..." autocapitalize="off" autocorrect="off">
+        <button id="btn-go" type="submit" class="go-btn">Đi</button>
+      </form>
+
+      <button id="btn-tabs" type="button" class="action-btn">Tab (<span id="tab-count">1</span>)</button>
+      <button id="btn-video" type="button" class="action-btn video-highlight">Video HD</button>
+      <button id="btn-keyboard" type="button" class="action-btn">Gõ TV</button>
+      <button id="btn-audio" type="button" class="action-btn">Tiếng: Tắt</button>
+      <button id="btn-settings" type="button" class="action-btn">Nét</button>
+      <button id="btn-sleep" type="button" class="action-btn danger-btn">Nghỉ</button>
+      <button id="btn-collapse-bar" type="button" class="nav-btn" title="Ẩn thanh công cụ">&#9650;</button>
+    </div>
+
+    <button id="btn-expand-bar" type="button" class="expand-pill is-hidden">Menu &#9660;</button>
+
+    <div id="canvas-container" class="canvas-container">
+      <canvas id="screen-canvas" width="1024" height="768"></canvas>
+      <div id="connection-toast" class="toast is-hidden">Đang kết nối...</div>
+    </div>
+
+    <!-- Ngăn kéo Bàn phím Tiếng Việt Telex/VNI -->
+    <div id="vn-input-drawer" class="bottom-drawer is-hidden" style="display:none;">
+      <div class="drawer-header">
+        <span class="drawer-title">Nhập chữ Tiếng Việt (hỗ trợ Telex/VNI gốc iPad)</span>
+        <button id="btn-close-keyboard" type="button" class="small-btn">Đóng &#10005;</button>
+      </div>
+      <textarea id="vn-textarea" class="vn-textarea" rows="2" placeholder="Gõ tiếng Việt có dấu hoặc dán link tại đây..."></textarea>
+      <div class="drawer-actions">
+        <button id="btn-send-text" type="button" class="primary-small-btn">Chèn chữ</button>
+        <button id="btn-send-enter" type="button" class="primary-small-btn">Gửi + Enter</button>
+        <button id="btn-key-enter" type="button" class="small-btn">Enter</button>
+        <button id="btn-key-backspace" type="button" class="small-btn">&#9003; Xóa lùi</button>
+        <button id="btn-key-tab" type="button" class="small-btn">Tab</button>
+        <button id="btn-key-selectall" type="button" class="small-btn">Chọn hết</button>
+      </div>
+    </div>
+
+    <!-- Ngăn kéo Quản lý Tab -->
+    <div id="tabs-drawer" class="modal-panel is-hidden">
+      <div class="modal-box">
+        <div class="drawer-header">
+          <span class="drawer-title">Các Tab đang mở (tối đa 4 Tab)</span>
+          <button id="btn-close-tabs" type="button" class="small-btn">Đóng &#10005;</button>
+        </div>
+        <div id="tabs-list" class="tabs-list"></div>
+        <button id="btn-new-tab" type="button" class="primary-btn" style="margin-top:10px;">+ Mở Tab mới</button>
+      </div>
+    </div>
+
+    <!-- Ngăn kéo Truy cập nhanh (Speed Dial) -->
+    <div id="speed-dial-modal" class="modal-panel is-hidden">
+      <div class="modal-box">
+        <div class="drawer-header">
+          <span class="drawer-title">Mở nhanh Website Hiện đại</span>
+          <button id="btn-close-home" type="button" class="small-btn">Đóng &#10005;</button>
+        </div>
+        <div class="speed-grid">
+          <button type="button" class="speed-tile tile-gemini" data-url="https://gemini.google.com">Gemini AI</button>
+          <button type="button" class="speed-tile tile-youtube" data-url="https://www.youtube.com">YouTube</button>
+          <button type="button" class="speed-tile tile-facebook" data-url="https://www.facebook.com">Facebook</button>
+          <button type="button" class="speed-tile tile-tiktok" data-url="https://www.tiktok.com">TikTok</button>
+          <button type="button" class="speed-tile tile-google" data-url="https://www.google.com">Google</button>
+          <button type="button" class="speed-tile tile-news" data-url="https://vnexpress.net">VnExpress</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bảng Cài đặt Chất lượng & Thu phóng -->
+    <div id="settings-modal" class="modal-panel is-hidden">
+      <div class="modal-box">
+        <div class="drawer-header">
+          <span class="drawer-title">Chất lượng Hình ảnh &amp; Cỡ chữ</span>
+          <button id="btn-close-settings" type="button" class="small-btn">Đóng &#10005;</button>
+        </div>
+        <div class="settings-section">
+          <p class="settings-label">Độ nét khung hình:</p>
+          <div class="btn-group">
+            <button type="button" class="small-btn preset-btn" data-preset="fast">Nhanh (800p)</button>
+            <button type="button" class="small-btn preset-btn active-preset" data-preset="balanced">Cân bằng (1024p)</button>
+            <button type="button" class="small-btn preset-btn" data-preset="sharp">Nét Retina (1366p)</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <p class="settings-label">Thu phóng trang web:</p>
+          <div class="btn-group">
+            <button id="btn-zoom-out" type="button" class="small-btn">Thu nhỏ (-)</button>
+            <button id="btn-zoom-reset" type="button" class="small-btn">100%</button>
+            <button id="btn-zoom-in" type="button" class="small-btn">Phóng to (+)</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <p id="transport-indicator" class="settings-note">Kết nối: Đang kiểm tra...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lớp phủ Phát Video Gốc HD (H.264 Phần cứng iPad 4) -->
+    <div id="video-modal" class="video-modal is-hidden">
+      <div class="video-topbar">
+        <span id="video-title" class="video-title">Đang chuẩn bị luồng Video HD gốc...</span>
+        <button id="btn-close-video" type="button" class="danger-small-btn">&#10005; Đóng Video HD</button>
+      </div>
+      <div class="video-stage">
+        <video id="native-video" controls="controls" autoplay="autoplay" webkit-playsinline="webkit-playsinline" playsinline="playsinline"></video>
+      </div>
+    </div>
+
+    <audio id="live-audio" preload="none"></audio>
+  </div>
+
+  <script src="js/es5-crypto.js"></script>
+  <script src="js/browser-client.js"></script>
+  <script src="js/launcher.js"></script>
+</body>
+</html>
