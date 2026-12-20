@@ -239,7 +239,7 @@
         }
 
         setStatus('Đã xác thực mật khẩu. Đang kiểm tra trạng thái GitHub Codespace 8GB...');
-        waitForCodespaceAvailable(cfg, pollMs, 45, function (wakeErr) {
+        waitForCodespaceAvailable(cfg, pollMs, 90, function (wakeErr) {
           if (wakeErr) {
             setStatus('Không thể đánh thức Codespace: ' + wakeErr.message);
             var fbWrap = byId('fallback-direct-wrap');
@@ -248,8 +248,8 @@
             return;
           }
 
-          setStatus('Máy chủ đã bật! Đang đồng bộ đường truyền hình ảnh...');
-          pollTunnelAndHealth(cfg, password, pollMs, 30, function (tunErr, tunnelUrl) {
+          setStatus('Máy chủ đã bật! Đang mở đường hầm hình ảnh bảo mật (lần đầu mất khoảng 1-2 phút)...');
+          pollTunnelAndHealth(cfg, password, pollMs, 75, function (tunErr, tunnelUrl) {
             if (tunErr) {
               setStatus('Đường hầm đang bận — bạn có thể bấm nút Cổng dự phòng bên dưới.');
               done(tunErr);

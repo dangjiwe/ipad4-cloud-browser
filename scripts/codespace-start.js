@@ -29,6 +29,91 @@ function buildPulseAudioCommands(uid = typeof process.getuid === 'function' ? pr
   ];
 }
 
+function loadCodespaceSharedEnv(sharedDir = '/workspaces/.codespaces/shared', targetEnv = process.env) {
+  if (!fs.existsSync(sharedDir)) return targetEnv;
+
+  const envJsonPath = path.join(sharedDir, 'environment-variables.json');
+  if (fs.existsSync(envJsonPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(envJsonPath, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          if (!targetEnv[k] && typeof v === 'string') {
+            targetEnv[k] = v;
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  const userSecretsJsonPath = path.join(sharedDir, 'user-secrets-envs.json');
+  if (fs.existsSync(userSecretsJsonPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(userSecretsJsonPath, 'utf8'));
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          const name = item && (item.Name || item.name);
+          const val = item && (item.Value || item.value);
+          if (name && typeof val === 'string' && !targetEnv[name]) {
+            targetEnv[name] = val;
+          }
+        }
+      } else if (parsed && typeof parsed === 'object') {
+        for (const [k, v] of Object.entries(parsed)) {
+          if (!targetEnv[k] && typeof v === 'string') {
+            targetEnv[k] = v;
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  const dotEnvPath = path.join(sharedDir, '.env');
+  if (fs.existsSync(dotEnvPath)) {
+    try {
+      const lines = fs.readFileSync(dotEnvPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const idx = line.indexOf('=');
+        if (idx > 0 && !line.trim().startsWith('#')) {
+          const k = line.slice(0, idx).trim();
+          const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+          if (k && v && !targetEnv[k]) {
+            targetEnv[k] = v;
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  const secretsPath = path.join(sharedDir, '.env-secrets');
+  if (fs.existsSync(secretsPath)) {
+    try {
+      const lines = fs.readFileSync(secretsPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const idx = line.indexOf('=');
+        if (idx > 0 && !line.trim().startsWith('#')) {
+          const k = line.slice(0, idx).trim();
+          const rawVal = line.slice(idx + 1).trim();
+          if (k && rawVal && !targetEnv[k]) {
+            try {
+              const decoded = Buffer.from(rawVal, 'base64').toString('utf8');
+              if (Buffer.from(decoded, 'utf8').toString('base64') === rawVal.replace(/\s+/g, '')) {
+                targetEnv[k] = decoded;
+              } else {
+                targetEnv[k] = rawVal;
+              }
+            } catch (_e) {
+              targetEnv[k] = rawVal;
+            }
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  return targetEnv;
+}
+
 function trySetupPulseAudio() {
   if (process.platform !== 'linux') return;
   try {
@@ -46,7 +131,27 @@ function trySetupPulseAudio() {
   }
 }
 
+function resolvePersistentProfileDir() {
+  if (process.env.BROWSER_DATA_DIR) return process.env.BROWSER_DATA_DIR;
+  const ghRepoFull = process.env.GITHUB_REPOSITORY || '';
+  const repoSlug = ghRepoFull.includes('/') ? ghRepoFull.split('/')[1] : '';
+  if (repoSlug && fs.existsSync(`/workspaces/${repoSlug}`)) {
+    const wsProfile = `/workspaces/${repoSlug}/.browser-profile`;
+    try {
+      fs.mkdirSync(wsProfile, { recursive: true });
+      return wsProfile;
+    } catch (_e) {}
+  }
+  return path.join(process.cwd(), '.browser-profile');
+}
+
 async function runCodespaceSupervisor() {
+  for (let waitSec = 0; waitSec < 60; waitSec++) {
+    loadCodespaceSharedEnv('/workspaces/.codespaces/shared', process.env);
+    if (process.env.APP_PASSWORD) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+
   const port = Number(process.env.PORT || 3000);
   const appPassword = process.env.APP_PASSWORD || '';
   const ghToken = process.env.CODESPACE_CONTROL_TOKEN || process.env.GITHUB_TOKEN || '';
@@ -55,14 +160,13 @@ async function runCodespaceSupervisor() {
   const directUrl = codespaceName ? `https://${codespaceName}-${port}.app.github.dev` : '';
 
   if (!appPassword) {
-    console.error('[Codespace] Thiếu biến môi trường bí mật APP_PASSWORD!');
+    console.error('[Codespace] Thiếu biến môi trường bí mật APP_PASSWORD sau 60s chờ!');
     process.exit(1);
   }
 
   trySetupPulseAudio();
 
-  const persistentProfileDir =
-    process.env.BROWSER_DATA_DIR || path.join(process.cwd(), '.browser-profile');
+  const persistentProfileDir = resolvePersistentProfileDir();
 
   console.log('[Codespace] Đang khởi chạy máy chủ iPad 4 Cloud Chrome Hybrid...');
   const serverProc = spawn(process.execPath, [path.join(__dirname, '..', 'src', 'index.js')], {
@@ -176,5 +280,6 @@ if (require.main === module) {
 module.exports = {
   parseCloudflaredUrl,
   buildPulseAudioCommands,
+  loadCodespaceSharedEnv,
   runCodespaceSupervisor
 };

@@ -300,30 +300,33 @@ function createGitHubProvisioner({
       'GET',
       `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/codespaces`
     );
-    let codespaceName = '';
     if (listCs.ok && listCs.data && Array.isArray(listCs.data.codespaces) && listCs.data.codespaces.length > 0) {
-      codespaceName = listCs.data.codespaces[0].name;
-      await ghRequest(token, 'POST', `/user/codespaces/${encodeURIComponent(codespaceName)}/start`, {});
-    } else {
-      let createCs = await ghRequest(
+      onProgress('Đang dọn máy chủ Codespace cũ để cập nhật bản container mới nhất...');
+      for (const oldCs of listCs.data.codespaces) {
+        if (oldCs && oldCs.name) {
+          await ghRequest(token, 'DELETE', `/user/codespaces/${encodeURIComponent(oldCs.name)}`);
+        }
+      }
+    }
+
+    let createCs = await ghRequest(
+      token,
+      'POST',
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/codespaces`,
+      { ref: defaultBranch, machine: 'basicLinux32gb' }
+    );
+    if (!createCs.ok) {
+      createCs = await ghRequest(
         token,
         'POST',
         `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/codespaces`,
-        { ref: defaultBranch, machine: 'basicLinux32gb' }
+        { ref: defaultBranch }
       );
-      if (!createCs.ok) {
-        createCs = await ghRequest(
-          token,
-          'POST',
-          `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(cleanRepo)}/codespaces`,
-          { ref: defaultBranch }
-        );
-      }
-      if (!createCs.ok || !createCs.data || !createCs.data.name) {
-        throw new Error(`CODESPACE_CREATE_FAILED:${createCs.status}`);
-      }
-      codespaceName = createCs.data.name;
     }
+    if (!createCs.ok || !createCs.data || !createCs.data.name) {
+      throw new Error(`CODESPACE_CREATE_FAILED:${createCs.status}`);
+    }
+    const codespaceName = createCs.data.name;
 
     const directUrl = `https://${codespaceName}-3000.app.github.dev`;
 
