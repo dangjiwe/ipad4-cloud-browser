@@ -1,0 +1,7 @@
+node_modules/
+.browser-profile/
+.tmp/
+.superpowers/
+.worktrees/
+setup-local.json
+*.log

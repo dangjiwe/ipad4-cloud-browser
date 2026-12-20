@@ -1,0 +1,22 @@
+{
+  "name": "iPad 4 Cloud Chrome Hybrid (8GB RAM)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "node",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "15gb"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "iPad 4 Cloud Chrome",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "npm install --no-audit --no-fund",
+  "postStartCommand": "nohup node scripts/codespace-start.js > /tmp/ipad4-cloud-browser.log 2>&1 &"
+}

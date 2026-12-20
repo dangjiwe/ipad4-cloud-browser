@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trình Cài Đặt 1 Chạm — iPad 4 Cloud Chrome Hybrid</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    .header { margin-bottom: 24px; }
+    .badge {
+      display: inline-block;
+      background: #1f6feb;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 26px; }
+    .sub { color: #8b949e; margin: 0; }
+    .step-card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .step-title {
+      margin: 0 0 10px 0;
+      font-size: 19px;
+      color: #58a6ff;
+    }
+    .url-pill {
+      display: block;
+      background: #0d1117;
+      border: 1px dashed #388bfd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      color: #79c0ff;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 14px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 15px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      background: #238636;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .status {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .hint { font-size: 13px; color: #8b949e; margin-top: 6px; }
+    a { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Thiết lập 1 lần trên Windows — Sau đó tắt máy tính dùng độc lập</span>
+      <h1>Cài đặt iPad 4 Cloud Chrome Hybrid (iOS 8.4.1)</h1>
+      <p class="sub">Giúp iPad 4 mở mượt Gemini, YouTube (Video HD gốc), Facebook, TikTok &amp; mọi website hiện đại với chi phí 0đ/tháng.</p>
+    </div>
+
+    <div class="step-card">
+      <h2 class="step-title">Bước 1: Cài bộ chứng chỉ HTTPS mới cho iPad 4 (10 giây)</h2>
+      <p>Đảm bảo iPad 4 bắt chung mạng Wi-Fi với máy tính này. Mở <strong>Safari trên iPad 4</strong> và gõ chính xác đường dẫn ngắn gọn bên dưới (<strong>lưu ý gõ đầy đủ chữ <code>http://</code> ở đầu, KHÔNG có chữ s</strong>):</p>
+      <div id="cert-urls">Đang dò địa chỉ IP Wi-Fi thật...</div>
+      <p class="hint">Khi trang màu tối hiện ra trên iPad, bấm nút xanh <strong>"Bấm vào đây để Cài Bộ Chứng Chỉ"</strong> &rarr; bảng cài đặt iOS bật lên &rarr; bấm <strong>Cài đặt (Install)</strong> là hoàn tất mở khóa HTTPS cho iOS 8.4.1.</p>
+    </div>
+
+    <div class="step-card">
+      <h2 class="step-title">Bước 2: Tự động đẩy Máy chủ 8GB RAM lên GitHub Cloud Miễn Phí</h2>
+      <p>
+        1. Bấm vào đường dẫn này để mở trang tạo khóa <strong>Classic Token</strong> (hệ thống đã tự tích sẵn đủ 2 quyền <code>repo</code> và <code>codespace</code> — không dùng trang Fine-grained Token vì GitHub chặn quyền tự tạo kho mới trên tài khoản cá nhân):<br>
+        &rarr; <a href="https://github.com/settings/tokens/new?description=iPad4-Cloud-Browser&scopes=repo,codespace" target="_blank" rel="noopener"><strong>Bấm vào đây để mở trang Tạo GitHub Classic Token (đã tích sẵn quyền)</strong></a><br>
+        2. Kéo xuống cuối trang bấm nút màu xanh <strong>Generate token</strong>, sau đó copy mã <code>ghp_...</code> dán vào ô bên dưới:
+      </p>
+
+      <label for="gh-token">GitHub Classic Token (bắt đầu bằng ghp_...):</label>
+      <input id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+
+      <label for="app-pass">Đặt Mật khẩu Bảo vệ Cá nhân Mạnh (tối thiểu 12 ký tự — dùng để mã hóa AES-256 &amp; mở trên iPad):</label>
+      <input id="app-pass" type="password" placeholder="Ví dụ: iPad4@MatKhau2026!">
+
+      <label for="repo-name">Tên kho lưu trữ trên GitHub:</label>
+      <input id="repo-name" type="text" value="ipad4-cloud-browser">
+
+      <button id="btn-deploy" class="btn" type="button">Tự động Cài đặt &amp; Khởi chạy lên Cloud</button>
+      <div id="deploy-status" class="status" style="display:none;"></div>
+    </div>
+
+    <div class="step-card">
+      <h2 class="step-title">Bước 3: Mở trên iPad 4, Ghim ra Màn hình chính &amp; Tắt Máy tính!</h2>
+      <div id="final-result">
+        <p class="hint">Sau khi Bước 2 chạy xong, đường dẫn ứng dụng dành riêng cho iPad 4 của bạn sẽ hiện tại đây.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function loadInfo() {
+        fetch('/api/setup/info')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var box = document.getElementById('cert-urls');
+            if (!data.ok || !data.certUrls.length) {
+              box.textContent = 'Không tìm thấy IP LAN.';
+              return;
+            }
+            var urlsToShow = (data.caPageUrls && data.caPageUrls.length) ? data.caPageUrls : data.certUrls;
+            box.innerHTML = urlsToShow.map(function (u) {
+              return '<code class="url-pill">' + u + '</code>';
+            }).join('');
+          })
+          .catch(function () {
+            document.getElementById('cert-urls').textContent = 'Lỗi tải thông tin mạng.';
+          });
+      }
+
+      document.getElementById('btn-deploy').addEventListener('click', function () {
+        var btn = document.getElementById('btn-deploy');
+        var st = document.getElementById('deploy-status');
+        var token = document.getElementById('gh-token').value.trim();
+        var pass = document.getElementById('app-pass').value;
+        var repo = document.getElementById('repo-name').value.trim();
+
+        st.style.display = 'block';
+        if (!token) {
+          st.textContent = 'Vui lòng dán mã GitHub Personal Access Token (ghp_...).';
+          return;
+        }
+        if (!pass || pass.length < 12) {
+          st.textContent = 'Mật khẩu bảo vệ cần có ít nhất 12 ký tự để đảm bảo an toàn mã hóa AES-256 trên kho công khai.';
+          return;
+        }
+
+        btn.disabled = true;
+        st.textContent = 'Đang tự động tạo kho lưu trữ, mã hóa bảo mật AES-256 và bật máy chủ Cloud 8GB RAM (quá trình này mất khoảng 30-60 giây)...';
+
+        fetch('/api/setup/deploy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ githubToken: token, appPassword: pass, repoName: repo })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            btn.disabled = false;
+            if (!data.ok) {
+              st.textContent = 'Cài đặt thất bại: ' + (data.error || 'Lỗi không xác định');
+              return;
+            }
+            st.textContent = 'THÀNH CÔNG!\n' + (data.logs || []).join('\n');
+            var httpCertUrl = data.pagesUrl.replace(/^https:/i, 'http:') + 'certs.mobileconfig';
+            var httpsCertUrl = data.pagesUrl + 'certs.mobileconfig';
+            document.getElementById('final-result').innerHTML =
+              '<p><strong>1. Đợi khoảng 1-2 phút</strong> lần đầu để GitHub Pages và máy chủ Cloud hoàn tất đóng gói.</p>' +
+              '<p><em>(Nếu ở Bước 1 bạn chưa cài được chứng chỉ qua mạng LAN Wi-Fi, trên Safari iPad 4 bạn chỉ cần mở thẳng link online này để cài chứng chỉ — nếu Safari hỏi Xác minh danh tính thì bấm <strong>Tiếp tục / Continue</strong> 1 lần):</em></p>' +
+              '<code class="url-pill">' + httpCertUrl + '</code>' +
+              '<code class="url-pill">' + httpsCertUrl + '</code>' +
+              '<p><strong>2. Mở ứng dụng chính thức trên Safari iPad 4 tại địa chỉ:</strong></p>' +
+              '<code class="url-pill">' + data.pagesUrl + '</code>' +
+              '<p><strong>3. Ghim thành App toàn màn hình:</strong> Trên Safari iPad 4, bấm nút <strong>Chia sẻ (Share)</strong> &rarr; chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong>.</p>' +
+              '<p><strong>4. Hoàn tất!</strong> Bây giờ bạn có thể đóng cửa sổ này và <strong>tắt hẳn máy tính Windows</strong>!</p>';
+          })
+          .catch(function (err) {
+            btn.disabled = false;
+            st.textContent = 'Lỗi kết nối: ' + err.message;
+          });
+      });
+
+      loadInfo();
+    })();
+  </script>
+</body>
+</html>
